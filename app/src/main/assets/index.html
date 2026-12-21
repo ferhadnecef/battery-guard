@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Заряд 100%">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfaf7">
+<title>Заряд 100%</title>
+<style>
+:root{
+  color-scheme:light;
+  --reader-size:17px;
+  --ui-font:"Noto Sans","Roboto","DejaVu Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --bg:#fbfaf7;--fg:#1c1b18;--mut:#68645b;--ac:#1b5e4b;--ac-soft:rgba(27,94,75,.11);
+  --danger:#dc2626;--danger-soft:rgba(220,38,38,.11);
+  --gold:#b08124;--line:#e2ddd1;--surface:#f2eee4;--card:#ffffff;
+  --shadow:0 8px 26px rgba(25,35,30,.12);
+}
+html[data-theme="sepia"]{
+  --bg:#f4ecd8;--fg:#35291c;--mut:#6d5943;--ac:#7a4b1e;--ac-soft:rgba(122,75,30,.12);
+  --danger:#b91c1c;--danger-soft:rgba(185,28,28,.12);
+  --gold:#9e6f21;--line:#ddd0b4;--surface:#ebe0c7;--card:#faf4e6;
+  --shadow:0 8px 26px rgba(53,41,28,.14);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#131618;--fg:#e6e8ea;--mut:#9aa2a9;--ac:#52b79c;--ac-soft:rgba(82,183,156,.15);
+  --danger:#f87171;--danger-soft:rgba(239,68,68,.16);
+  --gold:#d4af37;--line:#2a3136;--surface:#1b2024;--card:#171c1f;
+  --shadow:0 10px 30px rgba(0,0,0,.5);
+}
+html[data-theme="amoled"]{
+  color-scheme:dark;
+  --bg:#000000;--fg:#eceef0;--mut:#8e969d;--ac:#52b79c;--ac-soft:rgba(82,183,156,.15);
+  --danger:#f87171;--danger-soft:rgba(239,68,68,.16);
+  --gold:#d4af37;--line:#22282d;--surface:#0c0f12;--card:#050708;
+  --shadow:0 10px 30px rgba(0,0,0,.75);
+}
+html[data-theme="glass"]{
+  color-scheme:dark;
+  --bg:#000000;--fg:#f5f5f7;--mut:#8e8e93;--ac:#34d399;--ac-soft:rgba(52,211,153,.16);
+  --danger:#f87171;--danger-soft:rgba(239,68,68,.17);
+  --gold:#e5c158;--line:rgba(255,255,255,.13);--surface:rgba(255,255,255,.08);--card:rgba(20,20,23,.82);
+  --shadow:0 14px 36px rgba(0,0,0,.74);
+}
+html[data-theme="glass"] body{background:#000000}
+html[data-theme="glass"] .appbar{
+  background:rgba(16,16,18,.74);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+  backdrop-filter:blur(32px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.11);
+}
+html[data-theme="glass"] .icon-btn{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+}
+html[data-theme="glass"] .icon-btn.active{
+  background:rgba(255,255,255,.19);border-color:rgba(255,255,255,.26);color:var(--ac);
+}
+html[data-theme="glass"] .settings-drawer,
+html[data-theme="glass"] #toast{
+  background:rgba(28,28,32,.76);
+  -webkit-backdrop-filter:blur(34px) saturate(160%);
+  backdrop-filter:blur(34px) saturate(160%);
+  border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.75);
+}
+html[data-theme="glass"] #toast{color:var(--fg)}
+html[data-theme="glass"] .dial-card,
+html[data-theme="glass"] .panel-card,
+html[data-theme="glass"] .thr-btn,
+html[data-theme="glass"] .island-pill{
+  background:rgba(20,20,23,.82);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11);
+}
+html[data-theme="glass"] .thr-btn.selected,
+html[data-theme="glass"] .island-pill.on{
+  background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.45);color:var(--ac);
+}
+html[data-theme="glass"] .island-pill.alarm{
+  background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:var(--danger);
+}
+html[data-theme="glass"] .seg-group{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px;
+}
+html[data-theme="glass"] .seg-group .seg-btn{
+  background:transparent;border:none;border-radius:999px;color:var(--mut);
+}
+html[data-theme="glass"] .seg-group .seg-btn.active{
+  background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#ffffff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --bg:#131618;--fg:#e6e8ea;--mut:#9aa2a9;--ac:#52b79c;--ac-soft:rgba(82,183,156,.15);
+    --danger:#f87171;--danger-soft:rgba(239,68,68,.16);
+    --gold:#d4af37;--line:#2a3136;--surface:#1b2024;--card:#171c1f;
+    --shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
+  transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-appearance:none;appearance:none}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--fg);
+  font-family:var(--ui-font);font-size:var(--reader-size);line-height:1.42;
+  padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px));
+  transition:background .2s ease,color .2s ease;
+  user-select:none;-webkit-user-select:none;
+}
+body.modal-lock{overflow:hidden}
+
+/* Unified Top App Bar */
+.appbar{
+  position:sticky;top:0;z-index:70;
+  display:flex;align-items:center;justify-content:space-between;gap:.3rem;
+  padding:calc(.32rem + env(safe-area-inset-top,0px)) calc(.55rem + env(safe-area-inset-right,0px)) .32rem calc(.55rem + env(safe-area-inset-left,0px));
+  background:var(--card);border-bottom:1px solid var(--line);
+}
+.appbar-start,.appbar-end{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
+.appbar-mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.18}
+.appbar-title{font-weight:700;font-size:.98rem;color:var(--fg);white-space:nowrap}
+.appbar-sub{font-size:.69rem;font-weight:500;color:var(--mut);margin-top:1px;white-space:nowrap}
+
+.icon-btn{
+  appearance:none;border:0;background:transparent;color:var(--fg);
+  width:38px;height:38px;border-radius:10px;
+  display:grid;place-items:center;padding:0;cursor:pointer;flex:0 0 auto;
+  font:700 .92rem/1 var(--ui-font);
+}
+.icon-btn:hover,.icon-btn:focus-visible{background:var(--surface);color:var(--fg)}
+.icon-btn.active{color:var(--ac);background:var(--ac-soft)}
+.icon-btn svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Main Content */
+.wrap{
+  flex:1;width:100%;max-width:27rem;margin:0 auto;
+  padding:.62rem calc(.9rem + env(safe-area-inset-right,0px)) .85rem calc(.9rem + env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;justify-content:space-between;gap:.62rem;
+}
+
+/* Status Pill */
+.status-row{display:flex;align-items:center;justify-content:center}
+.island-pill{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.26rem .74rem;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);
+  font-size:.74rem;font-weight:600;color:var(--mut);
+  transition:border-color .2s,color .2s,background .2s;
+}
+.island-pill.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.island-pill.alarm{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.pill-dot{width:6.5px;height:6.5px;border-radius:50%;background:var(--mut);flex-shrink:0;transition:background .2s,box-shadow .2s}
+.island-pill.on .pill-dot{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.island-pill.alarm .pill-dot{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+
+/* Permission Hint Banner */
+.perm-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding:.46rem .68rem;border-radius:12px;
+  background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);
+  font-size:.73rem;line-height:1.3;color:var(--fg);
+}
+.perm-btn{
+  appearance:none;border:0;border-radius:999px;
+  padding:.32rem .66rem;background:var(--ac);color:#fff;
+  font:700 .71rem/1 var(--ui-font);cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+
+/* Balanced Centered Battery Dial Card */
+.dial-card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:.78rem .85rem .72rem;
+  display:flex;flex-direction:column;align-items:center;gap:.48rem;
+}
+.ring-wrap{position:relative;width:142px;height:142px;display:grid;place-items:center}
+.ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--line);stroke-width:8}
+.ring-prog{
+  fill:none;stroke:var(--ac);stroke-width:8;stroke-linecap:round;
+  transition:stroke-dashoffset .4s ease,stroke .25s ease;
+}
+.ring-inner{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pct-val{
+  font-size:calc(var(--reader-size) * 2.2);font-weight:700;line-height:1;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);
+}
+.charge-badge{
+  font-size:.79rem;font-weight:700;color:var(--mut);text-align:center;
+}
+.charge-badge.charging{color:var(--ac)}
+.charge-badge.full{color:var(--danger)}
+.metrics-row{display:flex;align-items:center;justify-content:center;gap:.42rem;flex-wrap:nowrap}
+.metric-chip{
+  padding:.2rem .56rem;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.71rem;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+
+/* Section Label */
+.sec-lbl{
+  font-size:.73rem;font-weight:700;color:var(--mut);
+  padding:0 .14rem;display:flex;justify-content:space-between;align-items:center;
+}
+.sec-lbl b{color:var(--fg);font-weight:700}
+
+/* Target & Delay Percentage Row */
+.thr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.38rem;margin-top:.32rem}
+.thr-btn{
+  appearance:none;border:1px solid var(--line);border-radius:13px;
+  background:var(--card);color:var(--fg);
+  padding:.54rem .15rem;cursor:pointer;
+  font:700 .84rem/1.1 var(--ui-font);font-variant-numeric:tabular-nums;
+  transition:transform .12s,border-color .18s,background .18s,color .18s;
+}
+.thr-btn:active{transform:scale(.95)}
+.thr-btn.selected{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+
+/* Melody & Options Card */
+.panel-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:.68rem .8rem;display:flex;flex-direction:column;gap:.5rem;
+}
+.melody-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.melody-info{min-width:0;flex:1}
+.melody-lbl{font-size:.69rem;font-weight:700;color:var(--mut)}
+.melody-name{
+  font-size:.84rem;font-weight:700;color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;
+}
+.melody-btns{display:flex;gap:.4rem;align-items:center}
+.chip-btn{
+  appearance:none;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface);color:var(--fg);
+  padding:.44rem .68rem;cursor:pointer;flex:1;
+  font:600 .78rem/1.1 var(--ui-font);text-align:center;
+  transition:transform .12s,border-color .15s,background .15s,color .15s;
+}
+.chip-btn:active{transform:scale(.97)}
+.chip-btn.active{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+.chip-btn.icon-only{flex:0 0 auto;padding:.44rem .6rem}
+
+.opt-divider{height:1px;background:var(--line);margin:.02rem 0}
+.opt-row{
+  display:flex;align-items:center;justify-content:space-between;gap:.48rem;
+  font-size:.81rem;font-weight:600;color:var(--fg);line-height:1.25;
+}
+.opt-sub{font-size:.67rem;font-weight:500;color:var(--mut);display:block;margin-top:1px}
+.sw-btn{
+  appearance:none;border:1px solid var(--line);border-radius:999px;
+  width:44px;height:25px;padding:2px;background:var(--surface);
+  position:relative;cursor:pointer;flex-shrink:0;transition:background .18s,border-color .18s;
+}
+.sw-btn::after{
+  content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;
+  background:var(--mut);transition:transform .18s,background .18s;
+}
+.sw-btn.on{background:var(--ac-soft);border-color:var(--ac)}
+.sw-btn.on::after{transform:translateX(19px);background:var(--ac)}
+
+/* Primary Action Button */
+.main-btn{
+  width:100%;appearance:none;border:1px solid var(--ac);border-radius:15px;
+  padding:.86rem 1rem;background:var(--ac-soft);color:var(--ac);
+  font:700 .94rem/1.1 var(--ui-font);cursor:pointer;
+  transition:transform .12s,background .18s,border-color .18s,color .18s;
+}
+.main-btn:active{transform:scale(.98)}
+.main-btn.running{background:var(--surface);border-color:var(--line);color:var(--fg)}
+.main-btn.alarm{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+
+/* Unified Compact Settings Drawer */
+.backdrop{
+  position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);
+  opacity:0;visibility:hidden;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s linear .42s;touch-action:none;will-change:opacity;
+}
+.backdrop.open{opacity:1;visibility:visible;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s}
+.settings-drawer{
+  position:fixed;top:0;bottom:0;left:0;z-index:95;width:min(90vw,340px);
+  display:flex;flex-direction:column;background:var(--bg);
+  border-right:1px solid var(--line);box-shadow:var(--shadow);
+  transform:translate3d(-102%,0,0);visibility:hidden;will-change:transform;backface-visibility:hidden;contain:layout style;
+  transition:transform .48s cubic-bezier(.16,1,.3,1),visibility 0s linear .48s;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.settings-drawer.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .48s cubic-bezier(.16,1,.3,1),visibility 0s}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.62rem .85rem;border-bottom:1px solid var(--line)}
+.set-head-title{font-weight:700;font-size:.96rem;color:var(--fg)}
+.set-head-sub{font-size:.72rem;color:var(--mut);margin-top:.06rem}
+.set-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.65rem .85rem 1.1rem}
+.set-row{margin-bottom:.72rem;padding-bottom:.68rem;border-bottom:1px solid var(--line)}
+.set-row:last-of-type{border-bottom:0;margin-bottom:.45rem;padding-bottom:0}
+.set-label{font-size:.76rem;font-weight:700;color:var(--mut);margin-bottom:.36rem;display:flex;justify-content:space-between;align-items:center}
+.set-val-lbl{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.theme-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem}
+.theme-card-btn{
+  appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:10px;
+  padding:.22rem .18rem .26rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  color:var(--fg);font:600 .66rem/1.1 var(--ui-font);transition:border-color .15s,transform .12s;
+}
+.theme-card-btn:active{transform:scale(.96)}
+.theme-card-btn.active{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.tc-prev{
+  width:100%;height:26px;border-radius:6px;display:flex;flex-direction:column;justify-content:center;
+  gap:2.5px;padding:4px 5px;border:1px solid rgba(128,128,128,.22);overflow:hidden;
+}
+.tc-line{height:2.5px;border-radius:2px;width:85%}
+.tc-line.s{width:55%;opacity:.65}
+.tc-auto{background:linear-gradient(135deg,#fbfaf7 50%,#131618 50%)}.tc-auto .tc-line{background:#52b79c}
+.tc-light{background:#fbfaf7}.tc-light .tc-line{background:#1c1b18}
+.tc-sepia{background:#f4ecd8}.tc-sepia .tc-line{background:#4a3520}
+.tc-dark{background:#131618}.tc-dark .tc-line{background:#d4d8dc}
+.tc-amoled{background:#000000}.tc-amoled .tc-line{background:#e6e8ea}
+.tc-glass{background:linear-gradient(135deg,#050507,#1b1b22);border-color:rgba(255,255,255,.26)}.tc-glass .tc-line{background:rgba(255,255,255,.78)}
+
+.stepper{display:flex;align-items:center;gap:.35rem}
+.stepper button{
+  flex:1;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:9px;padding:.38rem .5rem;font:700 .88rem/1 var(--ui-font);cursor:pointer;
+}
+.stepper button:active{opacity:.75}
+.stepper-val{min-width:56px;text-align:center;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--fg)}
+.seg-group{display:flex;gap:.28rem;flex-wrap:wrap}
+.seg-btn{
+  flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:9px;padding:.4rem .35rem;font:600 .76rem/1.1 var(--ui-font);cursor:pointer;text-align:center;
+}
+.seg-btn.active{background:var(--ac);border-color:var(--ac);color:#fff}
+.set-note{font-size:.71rem;color:var(--mut);line-height:1.45;margin-top:.35rem}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,16px);z-index:120;
+  background:var(--card);color:var(--fg);border:1px solid var(--line);
+  padding:.52rem 1rem;border-radius:999px;font-size:.82rem;font-weight:600;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  try{
+    var m = localStorage.getItem("bg_theme") || "auto";
+    if(["auto","light","sepia","dark","amoled","glass"].indexOf(m) < 0) m = "auto";
+    var ua = navigator.userAgent || "";
+    var sysDark = ua.indexOf("AppThemeDark") >= 0 ? true :
+      (ua.indexOf("AppThemeLight") >= 0 ? false :
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches));
+    var eff = (m === "auto") ? (sysDark ? "dark" : "light") : m;
+    if(eff !== "light") document.documentElement.setAttribute("data-theme", eff);
+    var sz = parseInt(localStorage.getItem("bg_size") || "17", 10);
+    if(sz >= 13 && sz <= 24) document.documentElement.style.setProperty("--reader-size", sz + "px");
+    if(localStorage.getItem("bg_motion") === "1") document.documentElement.classList.add("reduce-motion");
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-start">
+    <button type="button" class="icon-btn" id="settingsBtn" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div class="appbar-mid">
+    <span class="appbar-title">Заряд 100%</span>
+    <span class="appbar-sub" id="appbarSub">Мониторинг батареи</span>
+  </div>
+  <div class="appbar-end">
+    <button type="button" class="icon-btn" id="hdrTestBtn" aria-label="Тест звука">
+      <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="status-row">
+    <div class="island-pill" id="statusPill">
+      <span class="pill-dot"></span>
+      <span id="statusText">Мониторинг выключен</span>
+    </div>
+  </div>
+
+  <div class="perm-banner" id="permBanner" hidden>
+    <span id="permMsg">Разрешите уведомления для работы фонового мониторинга и сигнала.</span>
+    <button type="button" class="perm-btn" id="permBtn">Настроить</button>
+  </div>
+
+  <section class="dial-card">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 146 146" aria-hidden="true">
+        <circle class="ring-track" cx="73" cy="73" r="63"/>
+        <circle class="ring-prog" id="ringProg" cx="73" cy="73" r="63" stroke-dasharray="395.84" stroke-dashoffset="395.84"/>
+      </svg>
+      <div class="ring-inner">
+        <div class="pct-val" id="pctVal">--%</div>
+      </div>
+    </div>
+    <div class="charge-badge" id="chargeBadge">Чтение...</div>
+    <div class="metrics-row">
+      <span class="metric-chip" id="plugChip">От батареи</span>
+      <span class="metric-chip" id="tempChip">--°C</span>
+      <span class="metric-chip" id="voltChip">-- В</span>
+    </div>
+  </section>
+
+  <div>
+    <div class="sec-lbl"><span>Сигнал при заряде</span><b id="targetLbl">100%</b></div>
+    <div class="thr-grid" id="thrGrid">
+      <button type="button" class="thr-btn" data-pct="80">80%</button>
+      <button type="button" class="thr-btn" data-pct="85">85%</button>
+      <button type="button" class="thr-btn" data-pct="90">90%</button>
+      <button type="button" class="thr-btn" data-pct="95">95%</button>
+      <button type="button" class="thr-btn selected" data-pct="100">100%</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec-lbl"><span>Задержка после достижения</span><b id="delayLbl">5 мин</b></div>
+    <div class="thr-grid" id="delayGrid">
+      <button type="button" class="thr-btn" data-delay="0">Сразу</button>
+      <button type="button" class="thr-btn" data-delay="3">3 мин</button>
+      <button type="button" class="thr-btn selected" data-delay="5">5 мин</button>
+      <button type="button" class="thr-btn" data-delay="10">10 мин</button>
+      <button type="button" class="thr-btn" data-delay="15">15 мин</button>
+    </div>
+  </div>
+
+  <section class="panel-card">
+    <div class="melody-top">
+      <div class="melody-info">
+        <div class="melody-lbl">Мелодия сигнала</div>
+        <div class="melody-name" id="melodyName">Встроенная (100%)</div>
+      </div>
+    </div>
+    <div class="melody-btns">
+      <button type="button" class="chip-btn" id="testSoundBtn">▶ Тест</button>
+      <button type="button" class="chip-btn" id="pickMelodyBtn">Своя (MP3)</button>
+      <button type="button" class="chip-btn icon-only" id="resetMelodyBtn" title="Вернуть встроенную" hidden>↺</button>
+    </div>
+    <div class="opt-divider"></div>
+    <div class="opt-row">
+      <div>Повтор сигнала<span class="opt-sub">Играет, пока не отключите зарядку</span></div>
+      <button type="button" class="sw-btn on" id="swLoop" aria-label="Повтор сигнала"></button>
+    </div>
+    <div class="opt-row">
+      <div>Вибрация<span class="opt-sub">Вибрировать вместе с мелодией</span></div>
+      <button type="button" class="sw-btn on" id="swVib" aria-label="Вибрация"></button>
+    </div>
+    <div class="opt-row">
+      <div>Как будильник<span class="opt-sub">Слышно даже в беззвучном режиме</span></div>
+      <button type="button" class="sw-btn on" id="swAlarm" aria-label="Как будильник"></button>
+    </div>
+  </section>
+
+  <button type="button" class="main-btn" id="mainActionBtn">Включить мониторинг</button>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="settings-drawer" id="settingsDrawer" aria-hidden="true">
+  <div class="set-head">
+    <div>
+      <div class="set-head-title">Настройки</div>
+      <div class="set-head-sub">Оформление и шрифт</div>
+    </div>
+    <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Закрыть">
+      <svg width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="set-body">
+    <div class="set-row">
+      <div class="set-label"><span>Тема</span><span class="set-val-lbl" id="themeValLbl">Авто</span></div>
+      <div class="theme-cards" id="themeCards">
+        <button type="button" class="theme-card-btn" data-theme-val="auto"><div class="tc-prev tc-auto"><span class="tc-line"></span><span class="tc-line s"></span></div><span>Авто</span></button>
+        <button type="button" class="theme-card-btn" data-theme-val="light"><div class="tc-prev tc-light"><span class="tc-line"></span><span class="tc-line s"></span></div><span>Светлая</span></button>
+        <button type="button" class="theme-card-btn" data-theme-val="sepia"><div class="tc-prev tc-sepia"><span class="tc-line"></span><span class="tc-line s"></span></div><span>Сепия</span></button>
+        <button type="button" class="theme-card-btn" data-theme-val="dark"><div class="tc-prev tc-dark"><span class="tc-line"></span><span class="tc-line s"></span></div><span>Тёмная</span></button>
+        <button type="button" class="theme-card-btn" data-theme-val="amoled"><div class="tc-prev tc-amoled"><span class="tc-line"></span><span class="tc-line s"></span></div><span>AMOLED</span></button>
+        <button type="button" class="theme-card-btn" data-theme-val="glass"><div class="tc-prev tc-glass"><span class="tc-line"></span><span class="tc-line s"></span></div><span>Стекло</span></button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><span>Размер шрифта</span><span class="set-val-lbl" id="sizeValLbl">17px</span></div>
+      <div class="stepper">
+        <button type="button" id="sizeDecBtn">A−</button>
+        <span class="stepper-val" id="sizeStepVal">17</span>
+        <button type="button" id="sizeIncBtn">A+</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><span>Анимация</span></div>
+      <div class="seg-group" id="motionSeg">
+        <button type="button" class="seg-btn" data-motion="0">Обычная</button>
+        <button type="button" class="seg-btn" data-motion="1">Минимум</button>
+      </div>
+    </div>
+    <div class="set-note">Встроенная мелодия вшита прямо в APK. Также можно выбрать любой MP3/OGG/WAV с телефона — файл копируется внутрь приложения и работает без разрешений на память.</div>
+  </div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var memStore = {};
+  function sGet(k, fb){
+    try{ var v = localStorage.getItem(k); return v !== null ? v : (k in memStore ? memStore[k] : fb); }
+    catch(e){ return k in memStore ? memStore[k] : fb; }
+  }
+  function sSet(k, v){
+    memStore[k] = String(v);
+    try{ localStorage.setItem(k, String(v)); }catch(e){}
+  }
+
+  var toastEl = document.getElementById("toast");
+  var toastT = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+  }
+
+  /* ===== Settings ===== */
+  var THEME_COLS = { light:"#fbfaf7", sepia:"#f4ecd8", dark:"#131618", amoled:"#000000", glass:"#000000" };
+  var THEME_NAMES = { auto:"Авто", light:"Светлая", sepia:"Сепия", dark:"Тёмная", amoled:"AMOLED", glass:"Стекло" };
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var root = document.documentElement;
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function isSystemDark(){
+    var ua = navigator.userAgent || "";
+    if(ua.indexOf("AppThemeDark") >= 0) return true;
+    if(ua.indexOf("AppThemeLight") >= 0) return false;
+    return mq ? mq.matches : false;
+  }
+  function applyTheme(mode){
+    if(["auto","light","sepia","dark","amoled","glass"].indexOf(mode) < 0) mode = "auto";
+    sSet("bg_theme", mode);
+    var eff = (mode === "auto") ? (isSystemDark() ? "dark" : "light") : mode;
+    if(eff === "light") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", eff);
+    if(metaTheme) metaTheme.setAttribute("content", THEME_COLS[eff] || "#fbfaf7");
+    document.getElementById("themeValLbl").textContent = THEME_NAMES[mode] || "Авто";
+    document.querySelectorAll("#themeCards .theme-card-btn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-theme-val") === mode);
+    });
+  }
+  function applySize(px){
+    var n = Math.max(13, Math.min(24, parseInt(px, 10) || 17));
+    sSet("bg_size", n);
+    root.style.setProperty("--reader-size", n + "px");
+    document.getElementById("sizeValLbl").textContent = n + "px";
+    document.getElementById("sizeStepVal").textContent = String(n);
+  }
+  function applyMotion(m){
+    var off = (m === "1" || m === 1 || m === true);
+    sSet("bg_motion", off ? "1" : "0");
+    root.classList.toggle("reduce-motion", off);
+    document.querySelectorAll("#motionSeg .seg-btn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-motion") === (off ? "1" : "0"));
+    });
+  }
+
+  var settingsDrawer = document.getElementById("settingsDrawer");
+  var backdrop = document.getElementById("backdrop");
+  var settingsBtn = document.getElementById("settingsBtn");
+  function openSettings(){
+    settingsDrawer.classList.add("open");
+    settingsDrawer.setAttribute("aria-hidden", "false");
+    backdrop.classList.add("open");
+    document.body.classList.add("modal-lock");
+    settingsBtn.classList.add("active");
+  }
+  function closeSettings(){
+    settingsDrawer.classList.remove("open");
+    settingsDrawer.setAttribute("aria-hidden", "true");
+    backdrop.classList.remove("open");
+    document.body.classList.remove("modal-lock");
+    settingsBtn.classList.remove("active");
+  }
+  settingsBtn.addEventListener("click", function(){
+    if(settingsDrawer.classList.contains("open")) closeSettings(); else openSettings();
+  });
+  document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+  backdrop.addEventListener("click", closeSettings);
+  document.querySelectorAll("#themeCards .theme-card-btn").forEach(function(b){
+    b.addEventListener("click", function(){ applyTheme(b.getAttribute("data-theme-val")); });
+  });
+  document.getElementById("sizeDecBtn").addEventListener("click", function(){
+    applySize((parseInt(sGet("bg_size","17"), 10) || 17) - 1);
+  });
+  document.getElementById("sizeIncBtn").addEventListener("click", function(){
+    applySize((parseInt(sGet("bg_size","17"), 10) || 17) + 1);
+  });
+  document.querySelectorAll("#motionSeg .seg-btn").forEach(function(b){
+    b.addEventListener("click", function(){ applyMotion(b.getAttribute("data-motion")); });
+  });
+  if(mq && mq.addEventListener){
+    mq.addEventListener("change", function(){ if(sGet("bg_theme","auto") === "auto") applyTheme("auto"); });
+  }
+  window.appGoBack = function(){
+    if(settingsDrawer.classList.contains("open")){ closeSettings(); return true; }
+    return false;
+  };
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && settingsDrawer.classList.contains("open")) closeSettings();
+  });
+
+  applyTheme(sGet("bg_theme","auto"));
+  applySize(sGet("bg_size","17"));
+  applyMotion(sGet("bg_motion","0"));
+
+  /* ===== Battery Monitor State & UI ===== */
+  var RING_C = 2 * Math.PI * 63;
+  var ringProg = document.getElementById("ringProg");
+  var pctVal = document.getElementById("pctVal");
+  var chargeBadge = document.getElementById("chargeBadge");
+  var plugChip = document.getElementById("plugChip");
+  var tempChip = document.getElementById("tempChip");
+  var voltChip = document.getElementById("voltChip");
+  var statusPill = document.getElementById("statusPill");
+  var statusText = document.getElementById("statusText");
+  var appbarSub = document.getElementById("appbarSub");
+  var targetLbl = document.getElementById("targetLbl");
+  var delayLbl = document.getElementById("delayLbl");
+  var melodyName = document.getElementById("melodyName");
+  var testSoundBtn = document.getElementById("testSoundBtn");
+  var hdrTestBtn = document.getElementById("hdrTestBtn");
+  var pickMelodyBtn = document.getElementById("pickMelodyBtn");
+  var resetMelodyBtn = document.getElementById("resetMelodyBtn");
+  var swLoop = document.getElementById("swLoop");
+  var swVib = document.getElementById("swVib");
+  var swAlarm = document.getElementById("swAlarm");
+  var mainActionBtn = document.getElementById("mainActionBtn");
+  var permBanner = document.getElementById("permBanner");
+  var permMsg = document.getElementById("permMsg");
+
+  var st = {
+    monitoring: false,
+    alarmRinging: false,
+    testingSound: false,
+    level: 100,
+    charging: false,
+    plugType: "От батареи",
+    tempC: 0,
+    voltageV: 0,
+    targetPct: 100,
+    delayMin: 5,
+    delayRemainingMs: 0,
+    loopSound: true,
+    vibrate: true,
+    alarmStream: true,
+    customMelody: false,
+    melodyName: "Встроенная (100%)",
+    notifGranted: true,
+    api: 36
+  };
+
+  function hasBridge(){ return typeof window.AndroidInterface === "object" && window.AndroidInterface !== null; }
+
+  function fmtCountdown(ms){
+    var s = Math.max(0, Math.ceil((ms || 0) / 1000));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function renderUI(){
+    var pct = Math.max(0, Math.min(100, parseInt(st.level, 10) || 0));
+    var dRem = Number(st.delayRemainingMs) || 0;
+    pctVal.textContent = pct + "%";
+    ringProg.style.strokeDashoffset = (RING_C * (1 - pct / 100)).toFixed(2);
+    ringProg.style.stroke = st.alarmRinging ? "var(--danger)" : (pct >= st.targetPct && st.charging ? "var(--ac)" : "var(--ac)");
+
+    chargeBadge.classList.remove("charging", "full");
+    if(st.alarmRinging){
+      chargeBadge.textContent = "⚡ Заряжена · отключите";
+      chargeBadge.classList.add("full");
+    } else if(dRem > 0 && st.charging){
+      chargeBadge.textContent = "⏳ Сигнал через " + fmtCountdown(dRem);
+      chargeBadge.classList.add("charging");
+    } else if(st.charging){
+      chargeBadge.textContent = pct >= 100 ? "⚡ Полный заряд" : "⚡ Идёт зарядка";
+      chargeBadge.classList.add("charging");
+    } else {
+      chargeBadge.textContent = "Зарядка не подключена";
+    }
+
+    plugChip.textContent = st.plugType || "От батареи";
+    tempChip.textContent = st.tempC > 0 ? (Number(st.tempC).toFixed(1) + "°C") : "--°C";
+    voltChip.textContent = st.voltageV > 0 ? (Number(st.voltageV).toFixed(2) + " В") : "-- В";
+
+    statusPill.classList.remove("on", "alarm");
+    if(st.alarmRinging){
+      statusPill.classList.add("alarm");
+      statusText.textContent = "Сигнал: заряд " + pct + "%";
+      appbarSub.textContent = "Достигнут порог " + st.targetPct + "%";
+    } else if(st.monitoring && dRem > 0 && st.charging){
+      statusPill.classList.add("on");
+      statusText.textContent = "Дозарядка · " + fmtCountdown(dRem);
+      appbarSub.textContent = "Сигнал через " + fmtCountdown(dRem);
+    } else if(st.monitoring){
+      statusPill.classList.add("on");
+      statusText.textContent = st.charging
+        ? ("Мониторинг · цель " + st.targetPct + "%" + (st.delayMin > 0 ? (" (+" + st.delayMin + "м)") : ""))
+        : ("Автостарт · ждёт зарядку (" + st.targetPct + "%)");
+      appbarSub.textContent = st.charging ? ("Зарядка · " + pct + "%") : ("Ожидает кабель · " + pct + "%");
+    } else {
+      statusText.textContent = "Мониторинг выключен";
+      appbarSub.textContent = "Мониторинг батареи";
+    }
+
+    targetLbl.textContent = st.targetPct + "%";
+    document.querySelectorAll("#thrGrid .thr-btn").forEach(function(b){
+      b.classList.toggle("selected", parseInt(b.getAttribute("data-pct"), 10) === st.targetPct);
+    });
+
+    delayLbl.textContent = st.delayMin > 0 ? (st.delayMin + " мин") : "Сразу";
+    document.querySelectorAll("#delayGrid .thr-btn").forEach(function(b){
+      b.classList.toggle("selected", parseInt(b.getAttribute("data-delay"), 10) === st.delayMin);
+    });
+
+    melodyName.textContent = st.melodyName || "Встроенная (100%)";
+    resetMelodyBtn.hidden = !st.customMelody;
+
+    var soundPlaying = st.testingSound || st.alarmRinging;
+    testSoundBtn.textContent = soundPlaying ? "■ Стоп" : "▶ Тест";
+    testSoundBtn.classList.toggle("active", soundPlaying);
+    hdrTestBtn.classList.toggle("active", soundPlaying);
+
+    swLoop.classList.toggle("on", !!st.loopSound);
+    swVib.classList.toggle("on", !!st.vibrate);
+    swAlarm.classList.toggle("on", !!st.alarmStream);
+
+    mainActionBtn.classList.remove("running", "alarm");
+    if(st.alarmRinging){
+      mainActionBtn.textContent = "Отключить сигнал";
+      mainActionBtn.classList.add("alarm");
+    } else if(st.monitoring){
+      mainActionBtn.textContent = "Выключить мониторинг";
+      mainActionBtn.classList.add("running");
+    } else {
+      mainActionBtn.textContent = "Включить мониторинг";
+    }
+
+    if(hasBridge() && st.notifGranted === false){
+      permBanner.hidden = false;
+      permMsg.textContent = "Разрешите уведомления, чтобы мониторинг и сигнал работали в фоне.";
+    } else {
+      permBanner.hidden = true;
+    }
+  }
+
+  window.onNativeBatteryUpdate = function(data){
+    if(!data || typeof data !== "object") return;
+    for(var k in data){ if(Object.prototype.hasOwnProperty.call(data, k)) st[k] = data[k]; }
+    renderUI();
+  };
+
+  function pullState(){
+    if(hasBridge() && typeof window.AndroidInterface.getState === "function"){
+      try{
+        var parsed = JSON.parse(window.AndroidInterface.getState());
+        window.onNativeBatteryUpdate(parsed);
+      }catch(e){}
+    } else {
+      renderUI();
+    }
+  }
+
+  document.querySelectorAll("#thrGrid .thr-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var p = parseInt(btn.getAttribute("data-pct"), 10) || 100;
+      st.targetPct = p;
+      renderUI();
+      if(hasBridge() && window.AndroidInterface.setTargetPct){
+        window.AndroidInterface.setTargetPct(p);
+      }
+      showToast("Порог сигнала: " + p + "%");
+    });
+  });
+
+  document.querySelectorAll("#delayGrid .thr-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var d = parseInt(btn.getAttribute("data-delay"), 10);
+      if(isNaN(d)) d = 5;
+      st.delayMin = d;
+      renderUI();
+      if(hasBridge() && window.AndroidInterface.setDelayMin){
+        window.AndroidInterface.setDelayMin(d);
+      }
+      showToast(d > 0 ? ("Задержка сигнала: " + d + " мин") : "Сигнал сразу при достижении");
+    });
+  });
+
+  function doToggleTest(){
+    if(hasBridge() && window.AndroidInterface.toggleTestSound){
+      window.AndroidInterface.toggleTestSound();
+    } else {
+      st.testingSound = !st.testingSound;
+      renderUI();
+      showToast(st.testingSound ? "Тест мелодии" : "Остановлено");
+    }
+  }
+  testSoundBtn.addEventListener("click", doToggleTest);
+  hdrTestBtn.addEventListener("click", doToggleTest);
+
+  pickMelodyBtn.addEventListener("click", function(){
+    if(hasBridge() && window.AndroidInterface.pickMelody){
+      window.AndroidInterface.pickMelody();
+    } else {
+      showToast("Выбор MP3 доступен в Android APK");
+    }
+  });
+
+  resetMelodyBtn.addEventListener("click", function(){
+    if(hasBridge() && window.AndroidInterface.resetMelody){
+      window.AndroidInterface.resetMelody();
+    } else {
+      st.customMelody = false;
+      st.melodyName = "Встроенная (100%)";
+      renderUI();
+    }
+    showToast("Включена встроенная мелодия");
+  });
+
+  swLoop.addEventListener("click", function(){
+    st.loopSound = !st.loopSound;
+    renderUI();
+    if(hasBridge() && window.AndroidInterface.setLoopSound) window.AndroidInterface.setLoopSound(st.loopSound);
+  });
+  swVib.addEventListener("click", function(){
+    st.vibrate = !st.vibrate;
+    renderUI();
+    if(hasBridge() && window.AndroidInterface.setVibrate) window.AndroidInterface.setVibrate(st.vibrate);
+  });
+  swAlarm.addEventListener("click", function(){
+    st.alarmStream = !st.alarmStream;
+    renderUI();
+    if(hasBridge() && window.AndroidInterface.setAlarmStream) window.AndroidInterface.setAlarmStream(st.alarmStream);
+  });
+
+  mainActionBtn.addEventListener("click", function(){
+    if(st.alarmRinging){
+      if(hasBridge() && window.AndroidInterface.stopAlarm) window.AndroidInterface.stopAlarm();
+      st.alarmRinging = false;
+      renderUI();
+      showToast("Сигнал отключён");
+      return;
+    }
+    if(st.monitoring){
+      if(hasBridge() && window.AndroidInterface.stopMonitoring){
+        window.AndroidInterface.stopMonitoring();
+        setTimeout(pullState, 200);
+      } else {
+        st.monitoring = false;
+        renderUI();
+      }
+      showToast("Мониторинг выключен");
+    } else {
+      if(hasBridge() && window.AndroidInterface.startMonitoring){
+        mainActionBtn.textContent = "Запуск...";
+        window.AndroidInterface.startMonitoring();
+        setTimeout(pullState, 220);
+      } else {
+        st.monitoring = true;
+        renderUI();
+        showToast("Мониторинг включён (" + st.targetPct + "%)");
+      }
+    }
+  });
+
+  document.getElementById("permBtn").addEventListener("click", function(){
+    if(hasBridge() && window.AndroidInterface.openNotifSettings){
+      window.AndroidInterface.openNotifSettings();
+    }
+  });
+
+  pullState();
+  setInterval(function(){
+    if(!document.hidden && hasBridge()) pullState();
+  }, 3000);
+})();
+</script>
+</body>
+</html>
