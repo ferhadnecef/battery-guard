@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
                     + ",\"customMelody\":" + BatteryMonitorService.hasCustomMelody(MainActivity.this)
                     + ",\"melodyName\":\"" + melName + "\""
                     + ",\"notifGranted\":" + notifOk
-                    + ",\"api":" + Build.VERSION.SDK_INT + "}";
+                    + ",\"api\":" + Build.VERSION.SDK_INT + "}";
                 webview1.evaluateJavascript("window.onNativeBatteryUpdate && window.onNativeBatteryUpdate(" + json + ");", null);
             }
         };
@@ -265,7 +265,7 @@ public class MainActivity extends Activity {
                     + ",\"customMelody\":" + BatteryMonitorService.hasCustomMelody(MainActivity.this)
                     + ",\"melodyName\":\"" + melName + "\""
                     + ",\"notifGranted\":" + notifOk
-                    + ",\"api":" + Build.VERSION.SDK_INT + "}";
+                    + ",\"api\":" + Build.VERSION.SDK_INT + "}";
             }
 
             @JavascriptInterface
