@@ -55,7 +55,8 @@ public class ChargeTriggerJobService extends JobService {
             JobInfo.Builder b = new JobInfo.Builder(
                 JOB_ID,
                 new ComponentName(appCtx, ChargeTriggerJobService.class)
-            ).setRequiresCharging(true);
+            ).setRequiresCharging(true)
+             .setPersisted(true);
             if (minLatencyMs > 0L) {
                 b.setMinimumLatency(minLatencyMs);
             }
@@ -222,6 +223,7 @@ public class ChargeTriggerJobService extends JobService {
 
         activeParams = params;
         sFallbackRunning = true;
+        acquireFallbackWakeLock(30000L);
         boolean reqAccepted = BatteryMonitorService.startForegroundFromTrigger(this);
         if (reqAccepted) {
             handler.postDelayed(verifyHandoffRunnable, 1500L);
@@ -239,13 +241,14 @@ public class ChargeTriggerJobService extends JobService {
         stopFallbackInternal(unplugged);
         activeParams = null;
         if (BatteryMonitorService.isArmed(this) && !BatteryMonitorService.serviceAlive) {
-            schedule(this, 2000L);
+            schedule(this, unplugged ? 2000L : 0L);
         }
         return false;
     }
 
     private void enterFallbackMonitor() {
         if (!sFallbackRunning) return;
+        acquireFallbackWakeLock(15 * 60 * 1000L);
         alertedInFallback = BatteryMonitorService.getPersistedAlerted(this);
         fallbackDelayEndElapsed = 0L;
         if (!receiverRegistered) {
@@ -276,6 +279,7 @@ public class ChargeTriggerJobService extends JobService {
             finishJobCleanly(BatteryMonitorService.isArmed(this), true);
             return;
         }
+        acquireFallbackWakeLock(15 * 60 * 1000L);
         if (BatteryMonitorService.lastLevel < target - 1) {
             alertedInFallback = false;
             BatteryMonitorService.setPersistedAlerted(this, false);
@@ -283,7 +287,6 @@ public class ChargeTriggerJobService extends JobService {
             BatteryMonitorService.delayEndElapsedMs = 0L;
             BatteryMonitorService.clearPersistedDelay(this);
             handler.removeCallbacks(fallbackDelayTick);
-            releaseFallbackWakeLock();
             return;
         }
         if (BatteryMonitorService.lastLevel >= target && !alertedInFallback && !BatteryMonitorService.isAlarmRinging) {

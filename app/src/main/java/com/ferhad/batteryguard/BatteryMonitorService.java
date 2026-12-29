@@ -75,10 +75,13 @@ public class BatteryMonitorService extends Service {
     public static final String ACTION_TEST_SOUND = "com.my.batteryguard.action.TEST_SOUND";
     public static final String ACTION_SETTINGS_CHANGED = "com.my.batteryguard.action.SETTINGS_CHANGED";
     public static final String ACTION_DELAY_EXPIRED = "com.my.batteryguard.action.DELAY_EXPIRED";
+    public static final String ACTION_KEEPALIVE_TICK = "com.my.batteryguard.action.KEEPALIVE_TICK";
     private static final String EXTRA_FRESH_USER_START = "extra_fresh_user_start";
     private static final String BUILTIN_CACHE_FILENAME = "builtin_alarm.mp3";
     private static final int DELAY_ALARM_REQ_CODE = 2099;
+    private static final int KEEPALIVE_ALARM_REQ_CODE = 2100;
     private static final long BATTERY_POLL_MS = 15000L;
+    private static final long KEEPALIVE_INTERVAL_MS = 60000L;
 
     public static final String CHANNEL_MONITOR = "battery_guard_monitor_ch";
     public static final String CHANNEL_ALERT = "battery_guard_alert_ch";
@@ -946,6 +949,49 @@ public class BatteryMonitorService extends Service {
             }
             return START_STICKY;
         }
+        if (ACTION_KEEPALIVE_TICK.equals(act)) {
+            if (!isMonitoring && !isArmed(this)) {
+                cancelKeepaliveAlarm();
+                return START_NOT_STICKY;
+            }
+            PowerManager.WakeLock tickWl = null;
+            try {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    tickWl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BatteryGuard::KeepaliveTick");
+                    tickWl.setReferenceCounted(false);
+                    tickWl.acquire(3000L);
+                }
+            } catch (Throwable ignored) {}
+            try {
+                if (!serviceAlive && isArmed(this)) {
+                    readSnapshotOnly(this);
+                    if (lastCharging) {
+                        startMonitoringInternal(true, false);
+                    } else {
+                        ChargeTriggerJobService.ensureScheduled(this);
+                        cancelKeepaliveAlarm();
+                    }
+                    return START_STICKY;
+                }
+                readSnapshotOnly(this);
+                if (!lastCharging && isArmed(this)) {
+                    stopForegroundAndRearm();
+                    return START_NOT_STICKY;
+                }
+                evaluateChargeState();
+                updateNotificationIfNeeded(false);
+                notifyListenerStatic();
+                if (serviceAlive && lastCharging) {
+                    scheduleKeepaliveAlarm(KEEPALIVE_INTERVAL_MS);
+                }
+            } finally {
+                try {
+                    if (tickWl != null && tickWl.isHeld()) tickWl.release();
+                } catch (Throwable ignored) {}
+            }
+            return START_STICKY;
+        }
         if (ACTION_SETTINGS_CHANGED.equals(act)) {
             if (isMonitoring) {
                 int target = getTargetPct(this);
@@ -973,9 +1019,24 @@ public class BatteryMonitorService extends Service {
     }
 
     @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (isArmed(this)) {
+            readSnapshotOnly(this);
+            if (lastCharging) {
+                scheduleRestartAlarm(1000L);
+                ChargeTriggerJobService.schedule(this, 0L);
+            } else {
+                ChargeTriggerJobService.ensureScheduled(this);
+            }
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
     public void onDestroy() {
         try { prefs(this).unregisterOnSharedPreferenceChangeListener(prefListener); } catch (Throwable ignored) {}
         mainHandler.removeCallbacks(batteryPollRunnable);
+        cancelKeepaliveAlarm();
         unregisterBatteryReceiver();
         cancelDelayCountdown();
         stopAlarmInternal();
@@ -1062,6 +1123,7 @@ public class BatteryMonitorService extends Service {
         }
         recordNotifSnapshot();
         mainHandler.postDelayed(batteryPollRunnable, BATTERY_POLL_MS);
+        scheduleKeepaliveAlarm(KEEPALIVE_INTERVAL_MS);
         if (!freshUserStart && !alertedThisCharge && lastCharging && lastLevel >= getTargetPct(this)) {
             long restoredEnd = restorePersistedDelayEnd(this);
             if (restoredEnd == 1L) {
@@ -1084,6 +1146,7 @@ public class BatteryMonitorService extends Service {
 
     private void stopForegroundAndRearm() {
         mainHandler.removeCallbacks(batteryPollRunnable);
+        cancelKeepaliveAlarm();
         unregisterBatteryReceiver();
         cancelDelayCountdown();
         stopAlarmInternal();
@@ -1105,6 +1168,7 @@ public class BatteryMonitorService extends Service {
 
     private void stopMonitoringInternal() {
         mainHandler.removeCallbacks(batteryPollRunnable);
+        cancelKeepaliveAlarm();
         unregisterBatteryReceiver();
         cancelDelayCountdown();
         stopAlarmInternal();
@@ -1171,16 +1235,78 @@ public class BatteryMonitorService extends Service {
         return PendingIntent.getService(this, DELAY_ALARM_REQ_CODE, i, piFlags);
     }
 
+    private void scheduleExactOrIdleWakeup(AlarmManager am, long triggerAtElapsedMs, PendingIntent pi) {
+        if (am == null || pi == null) return;
+        if (Build.VERSION.SDK_INT >= 31) {
+            boolean canExact = false;
+            try { canExact = am.canScheduleExactAlarms(); } catch (Throwable ignored) {}
+            if (canExact) {
+                try {
+                    am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+                    return;
+                } catch (Throwable ignored) {}
+            }
+            am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            try {
+                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+            } catch (Throwable ignored) {
+                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+            }
+        } else if (Build.VERSION.SDK_INT >= 19) {
+            am.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+        } else {
+            am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
+        }
+    }
+
+    private PendingIntent getKeepalivePendingIntent() {
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        Intent i = new Intent(this, BatteryMonitorService.class);
+        i.setAction(ACTION_KEEPALIVE_TICK);
+        if (Build.VERSION.SDK_INT >= 26) {
+            return PendingIntent.getForegroundService(this, KEEPALIVE_ALARM_REQ_CODE, i, piFlags);
+        }
+        return PendingIntent.getService(this, KEEPALIVE_ALARM_REQ_CODE, i, piFlags);
+    }
+
+    private void scheduleKeepaliveAlarm(long delayMs) {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            long triggerAt = android.os.SystemClock.elapsedRealtime() + delayMs;
+            scheduleExactOrIdleWakeup(am, triggerAt, getKeepalivePendingIntent());
+        } catch (Throwable ignored) {}
+    }
+
+    private void cancelKeepaliveAlarm() {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.cancel(getKeepalivePendingIntent());
+        } catch (Throwable ignored) {}
+    }
+
+    private void scheduleRestartAlarm(long delayMs) {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+            Intent i = new Intent(this, BatteryMonitorService.class);
+            i.setAction(ACTION_START);
+            PendingIntent pi = Build.VERSION.SDK_INT >= 26
+                ? PendingIntent.getForegroundService(this, DELAY_ALARM_REQ_CODE + 2, i, piFlags)
+                : PendingIntent.getService(this, DELAY_ALARM_REQ_CODE + 2, i, piFlags);
+            scheduleExactOrIdleWakeup(am, android.os.SystemClock.elapsedRealtime() + delayMs, pi);
+        } catch (Throwable ignored) {}
+    }
+
     private void scheduleDelayWakeupAlarm(long triggerAtElapsedMs) {
         try {
             AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
             if (am == null) return;
-            PendingIntent pi = getDelayExpiredPendingIntent();
-            if (Build.VERSION.SDK_INT >= 23) {
-                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
-            } else {
-                am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsedMs, pi);
-            }
+            scheduleExactOrIdleWakeup(am, triggerAtElapsedMs, getDelayExpiredPendingIntent());
         } catch (Throwable ignored) {}
     }
 
