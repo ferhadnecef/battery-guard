@@ -36,24 +36,24 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
             ./gradlew assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk app-out.apk
+            cp app/build/outputs/apk/release/app-release.apk BatteryGuard.apk
           else
             ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk app-out.apk
+            cp app/build/outputs/apk/debug/app-debug.apk BatteryGuard.apk
           fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eqide-usullari.apk
-          path: app-out.apk
+          name: BatteryGuard.apk
+          path: BatteryGuard.apk
           retention-days: 10
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0-b${{ github.run_number }}
-          name: Əqidə üsulları v1.0 (build ${{ github.run_number }})
+          name: BatteryGuard v1.0 (build ${{ github.run_number }})
           body: ${{ github.event.head_commit.message }}
-          files: app-out.apk
+          files: BatteryGuard.apk
           make_latest: true
